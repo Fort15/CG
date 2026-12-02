@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "graphics_internal.hpp"
+#include "shadow_map.hpp"
 
 namespace uniforms {
 
@@ -76,10 +77,16 @@ VkDescriptorSetLayout create_scene_layout() {
             .descriptorCount = 1,
             .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
         },
+        {
+            .binding = 3,
+            .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+            .descriptorCount = 1,
+            .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+        },
     };
     const VkDescriptorSetLayoutCreateInfo info = {
         .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-        .bindingCount = 3,
+        .bindingCount = 4,
         .pBindings = bindings,
     };
     VkDescriptorSetLayout layout = VK_NULL_HANDLE;
@@ -229,7 +236,7 @@ bool create(VmaAllocator allocator) {
         },
         {
             .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-            .descriptorCount = MAX_TEXTURES,
+            .descriptorCount = MAX_TEXTURES + 1,
         },
     };
 
@@ -355,6 +362,29 @@ void setTexture(const textures::Texture& texture, uint32_t texture_index) {
     };
 
     vkUpdateDescriptorSets(graphics::internal::context.device, 1, &write, 0, nullptr);
+}
+
+void setShadowMap(const shadow_map::ShadowMap& map) {
+    const VkDescriptorImageInfo image_info = {
+        .sampler = map.sampler,
+        .imageView = map.image_view,
+        .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+    };
+
+    const VkWriteDescriptorSet write = {
+        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+        .dstSet = scene_set,
+        .dstBinding = 3,
+        .descriptorCount = 1,
+        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+        .pImageInfo = &image_info,
+    };
+
+    vkUpdateDescriptorSets(
+        graphics::internal::context.device,
+        1, &write,
+        0, nullptr
+    );
 }
 
 void destroy(VmaAllocator allocator) {

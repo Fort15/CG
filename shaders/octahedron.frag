@@ -6,6 +6,7 @@ layout(location = 2) in vec3 in_world_position;
 layout(location = 3) in vec2 in_uv;
 
 layout(set = 1, binding = 1) uniform sampler2D albedo_texture;
+layout(set = 0, binding = 3) uniform sampler2DShadow shadow_texture;
 
 layout(push_constant) uniform TextureEffectPushConstants {
     uint enabled;
@@ -40,6 +41,7 @@ layout(std140, set = 0, binding = 0) uniform SceneUniforms {
     vec4 ambient_color;
     uvec4 point_light_count;
     uvec4 spot_light_count;
+    mat4 shadow_projection;
 } scene;
 
 layout(std430, set = 0, binding = 1) readonly buffer PointLights {
@@ -79,6 +81,22 @@ vec3 sampleAlbedo(vec2 uv) {
     return mixed_color * tint * pulse;
 }
 
+float getShadowVisibility(vec3 world_position) {
+    vec4 light_clip = scene.shadow_projection * vec4(world_position, 1.0);
+
+    vec3 light_ndc = light_clip.xyz / light_clip.w;
+
+    vec2 shadow_uv = light_ndc.xy * 0.5 + 0.5;
+
+    if (shadow_uv.x < 0.0 || shadow_uv.x > 1.0 ||
+        shadow_uv.y < 0.0 || shadow_uv.y > 1.0 ||
+        light_ndc.z < 0.0 || light_ndc.z > 1.0) {
+        return 1.0;
+    }
+
+    return texture(shadow_texture, vec3(shadow_uv, light_ndc.z));
+}
+
 void main() {
     vec3 N = normalize(in_normal);
     vec3 V = normalize(scene.camera_position.xyz - in_world_position);
@@ -92,8 +110,10 @@ void main() {
         float NdotL = max(dot(N, L), 0.0);
         float NdotH = max(dot(N, H), 0.0);
         float spec = NdotL > 0.0 ? pow(NdotH, model_data.params.x) : 0.0;
-        result += scene.light_color.rgb * NdotL * base_color;
-        result += scene.light_color.rgb * spec * model_data.specular.rgb;
+        float visibility = getShadowVisibility(in_world_position);
+        vec3 diffuse = NdotL * base_color;
+        vec3 specular = spec * model_data.specular.rgb;
+        result += visibility * scene.light_color.rgb * (diffuse + specular);
     }
 
     uint count = scene.point_light_count.x;

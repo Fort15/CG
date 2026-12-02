@@ -19,6 +19,7 @@ layout(std140, set = 0, binding = 0) uniform SceneUniforms {
     vec4 ambient_color;
     uvec4 point_light_count;
     uvec4 spot_light_count;
+    mat4 shadow_projection;
 } scene;
 
 layout(std140, set = 1, binding = 0) uniform ModelUniforms {

@@ -20,4 +20,7 @@ void destroy();
 VkPipeline getPipeline();
 VkPipelineLayout getLayout();
 
+bool createShadow(VkFormat depth_format);
+VkPipeline getShadowPipeline();
+
 } // namespace pipeline

@@ -7,6 +7,9 @@
 
 namespace octahedron {
 
+constexpr uint32_t FLOOR_FIRST_INDEX = 24;
+constexpr uint32_t FLOOR_INDEX_COUNT = 6;
+
 struct Vertex {
     float position[3];
     float normal[3];

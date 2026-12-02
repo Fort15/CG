@@ -4,7 +4,7 @@ include(FetchContent)
 project(vulkan-starter-app LANGUAGES C CXX)
 
 add_executable(${PROJECT_NAME} source/main.cpp source/graphics_internal.cpp source/application.cpp source/octahedron.cpp 
-source/pipeline.cpp source/uniforms.cpp source/textures.cpp)
+source/pipeline.cpp source/uniforms.cpp source/textures.cpp source/shadow_map.cpp)
 
 if(UNIX AND NOT APPLE)
 	target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
@@ -122,6 +122,7 @@ if(GLSLC_FOUND)
 	# of a shader inside shaders directory. See example below:
 
 	compile_shader(octahedron.vert)
+	compile_shader(shadow.vert)
 	compile_shader(octahedron.frag)
 
 	add_custom_target(shaders DEPENDS ${_SHADER_BINARIES})

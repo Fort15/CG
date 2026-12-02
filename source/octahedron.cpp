@@ -45,7 +45,7 @@ const uint32_t base_indices[24] = {
 
 std::vector<Vertex> generate_vertices() {
     std::vector<Vertex> vertices;
-    vertices.reserve(24);
+    vertices.reserve(28);
 
     for (int face = 0; face < 8; ++face) {
         uint32_t i0 = base_indices[face * 3];
@@ -104,6 +104,35 @@ std::vector<Vertex> generate_vertices() {
         }
     }
 
+    // floor vertices
+    vertices.push_back({
+        {-7.0f, 0.0f, -7.0f},
+        {0.0f, 1.0f, 0.0f},
+        {1.0f, 1.0f, 1.0f},
+        {0.0f, 0.0f}
+    });
+
+    vertices.push_back({
+        {-7.0f, 0.0f, 7.0f},
+        {0.0f, 1.0f, 0.0f},
+        {1.0f, 1.0f, 1.0f},
+        {0.0f, 4.0f}
+    });
+
+    vertices.push_back({
+        {7.0f, 0.0f, 7.0f},
+        {0.0f, 1.0f, 0.0f},
+        {1.0f, 1.0f, 1.0f},
+        {4.0f, 4.0f}
+    });
+
+    vertices.push_back({
+        {7.0f, 0.0f, -7.0f},
+        {0.0f, 1.0f, 0.0f},
+        {1.0f, 1.0f, 1.0f},
+        {4.0f, 0.0f}
+    });
+
     return vertices;
 }
 
@@ -113,8 +142,16 @@ const std::vector<Vertex> vertices = generate_vertices();
 
 const uint32_t vertex_count = static_cast<uint32_t>(vertices.size());
 
-const uint32_t indices[24] = {
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+const uint32_t indices[30] = {
+    // octahedron
+    0, 1, 2, 3, 4, 5,
+    6, 7, 8, 9, 10, 11,
+    12, 13, 14, 15, 16, 17,
+    18, 19, 20, 21, 22, 23,
+
+    // floor
+    24, 25, 26,
+    24, 26, 27
 };
 
 VkBuffer vk_vertex_buffer;
@@ -301,7 +338,7 @@ bool uploadBuffer(VmaAllocator allocator, const void* data, VkDeviceSize size,
 
 } //namespace
 
-const uint32_t index_count = sizeof(indices) / sizeof(indices[0]);
+const uint32_t index_count = 24;
 
 VkBuffer getVertexBuffer() { return vk_vertex_buffer; }
 VkBuffer getIndexBuffer()  { return vk_index_buffer; }
