@@ -70,4 +70,6 @@ SpotLightGPU* getSpotLightsMemory();
 void setTexture(const textures::Texture& texture, uint32_t texture_index);
 void setShadowMap(const shadow_map::ShadowMap& map);
 
+void flush(VmaAllocator allocator);
+
 } // namespace uniforms

@@ -97,13 +97,14 @@ int main() {
 		const double time = glfwGetTime();
 
 		glfwPollEvents();
+		graphics::internal::FrameData fd = graphics::internal::prepare();
 		ImGui_ImplGlfw_NewFrame();
 
 		ImGui::NewFrame();
 		application::update(time);
+		uniforms::flush(graphics::internal::context.allocator);
 		ImGui::Render();
 
-		graphics::internal::FrameData fd = graphics::internal::prepare();
 		application::render(fd);
 		graphics::internal::submitAndPresent();
 	}

@@ -424,4 +424,11 @@ void destroy(VmaAllocator allocator) {
     }
 }
 
+void flush(VmaAllocator allocator) {
+    vmaFlushAllocation(allocator, scene_alloc, 0, VK_WHOLE_SIZE);
+    vmaFlushAllocation(allocator, model_alloc, 0, VK_WHOLE_SIZE);
+    vmaFlushAllocation(allocator, point_lights_alloc, 0, VK_WHOLE_SIZE);
+    vmaFlushAllocation(allocator, spot_lights_alloc, 0, VK_WHOLE_SIZE);
+}
+
 } // namespace uniforms
